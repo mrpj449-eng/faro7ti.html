@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>a question</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,600&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&amp;display=swap" rel="stylesheet">
+<style>
+  :root{
+    --deep1:#2a0f22;
+    --deep2:#4a1a3c;
+    --rose:#e79aa8;
+    --rose-bright:#f2b6c1;
+    --gold:#d9b26a;
+    --gold-soft:#e8caa0;
+    --blush:#f8e3e6;
+    --ink:#fdf3f2;
+    --card:rgba(255,255,255,0.07);
+    --card-border:rgba(255,255,255,0.14);
+  }
+  *{box-sizing:border-box; user-select:none; -webkit-user-select:none;}
+  html,body{
+    margin:0;padding:0;height:100%;width:100%;
+    background:radial-gradient(ellipse at 50% 0%, var(--deep2) 0%, var(--deep1) 55%, #1c0817 100%);
+    font-family:'Cormorant Garamond', serif;
+    color:var(--ink);
+    overflow:hidden;
+  }
+  .screen{
+    min-height:100dvh;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    padding:6vh 6vw;
+    text-align:center;
+  }
+  .hidden{display:none !important;}
+
+  /* Floating background ambiance */
+  #floaters{ position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0; }
+  .floater{
+    position:absolute; bottom:-10%; font-size:1.4rem; color:var(--rose); opacity:0.35;
+    animation:rise linear infinite; filter:blur(0.2px);
+    will-change: transform;
+  }
+  @keyframes rise{
+    0%{transform:translateY(0) translateX(0) rotate(0deg);opacity:0;}
+    10%{opacity:0.4;}
+    90%{opacity:0.25;}
+    100%{transform:translateY(-115vh) translateX(var(--drift,20px)) rotate(20deg);opacity:0;}
+  }
+
+  /* Landing Screen */
+  #landing .inner{position:relative;z-index:2;max-width:640px;}
+  .question{
+    font-family:'Playfair Display', serif; font-style:italic; font-weight:600;
+    font-size:clamp(2.2rem, 7vw, 4.2rem); line-height:1.15; color:var(--ink); margin:0 0 0.4em 0;
+  }
+  .question .accent{ color:var(--gold-soft); }
+  .sub{ font-size:clamp(1rem,2.4vw,1.25rem); color:var(--rose-bright); margin:0 0 2.4em 0; opacity:0.85; font-style:italic; }
+  .btn-row{ display:flex; gap:1.4rem; align-items:center; justify-content:center; flex-wrap:wrap; min-height:80px; }
+  button{ font-family:'Cormorant Garamond', serif; cursor:pointer; border:none; outline:none; }
+  .choice-btn{
+    font-size:1.25rem; font-weight:600; padding:0.85em 2em; border-radius:999px;
+    transition:transform 0.28s cubic-bezier(.34,1.56,.64,1), font-size 0.28s ease, padding 0.28s ease, opacity 0.3s ease;
+  }
+  #yesBtn{ background:linear-gradient(135deg, var(--gold-soft), var(--gold)); color:#3a1a12; box-shadow:0 8px 24px rgba(217,178,106,0.35); }
+  #noBtn{ background:transparent; color:var(--rose-bright); border:1.5px solid rgba(242,182,193,0.55); }
+
+  .note-card{
+    margin-top:2.2em; max-width:420px; padding:1em 1.4em; border-radius:16px;
+    background:var(--card); border:1px solid var(--card-border); font-style:italic;
+    font-size:1.15rem; color:var(--blush); opacity:0; transform:translateY(6px);
+    transition:opacity 0.4s ease, transform 0.4s ease;
+  }
+  .note-card.show{opacity:1;transform:translateY(0);}
+
+  /* Floating Playground Screen */
+  #yesScreen{ position:fixed; inset:0; overflow:hidden; padding:0; display:flex; flex-direction:column; }
+  .yes-header{ position:absolute; top:18px; z-index:10; pointer-events:none; text-align:center; width:100%; }
+  .yes-hero{
+    font-family:'Playfair Display', serif; font-style:italic; font-weight:600;
+    font-size:clamp(1.8rem, 5vw, 2.8rem); text-shadow:0 4px 12px rgba(0,0,0,0.6); margin:0;
+  }
+  .yes-sub{ color:var(--rose-bright); font-size:1rem; opacity:0.85; font-style:italic; margin-top:4px; }
+
+  .flee-toggle{
+    position:absolute; top:18px; right:18px; z-index:10; pointer-events:auto;
+    background:rgba(255,255,255,0.08); color:var(--rose-bright);
+    border:1px solid var(--card-border); border-radius:999px;
+    font-size:0.85rem; padding:0.5em 1.1em; font-family:'Cormorant Garamond', serif;
+    transition:background 0.2s ease, color 0.2s ease;
+  }
+  .flee-toggle:hover{ background:rgba(255,255,255,0.18); }
+  .flee-toggle.off{ color:rgba(248,227,230,0.45); }
+
+  /* Music (YouTube-audio) Widget */
+  #musicToggle{
+    position:fixed; bottom:18px; left:18px; z-index:60;
+    width:48px; height:48px; border-radius:50%;
+    background:rgba(255,255,255,0.1); color:var(--gold-soft);
+    border:1px solid var(--card-border); font-size:1.3rem;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 6px 18px rgba(0,0,0,0.4);
+    transition:background 0.2s ease, transform 0.2s ease;
+  }
+  #musicToggle:hover{ background:rgba(255,255,255,0.2); }
+  #musicToggle.playing{ animation:pulseNote 1.6s ease-in-out infinite; }
+  @keyframes pulseNote{ 0%,100%{transform:scale(1);} 50%{transform:scale(1.12);} }
+  #musicPanel{
+    position:fixed; bottom:76px; left:18px; z-index:60;
+    width:min(220px, 70vw); border-radius:16px; overflow:hidden;
+    box-shadow:0 12px 30px rgba(0,0,0,0.55);
+    border:1px solid var(--card-border); background:#2a1420;
+    transition:opacity 0.25s ease, transform 0.25s ease;
+  }
+  #musicPanel.hidden{ opacity:0; pointer-events:none; transform:translateY(8px); }
+  .music-panel-inner{
+    display:flex; flex-direction:column; align-items:center; gap:0.6em;
+    padding:1.3em 1em;
+  }
+  .music-note-visual{
+    font-size:2rem; color:var(--gold-soft); opacity:0.85;
+  }
+  .music-note-visual.spin{ animation:spinNote 3.5s linear infinite; }
+  @keyframes spinNote{ from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
+  .music-label{ font-style:italic; font-size:1rem; color:var(--blush); opacity:0.8; text-align:center; }
+  .music-play-btn{
+    width:44px; height:44px; border-radius:50%;
+    background:linear-gradient(135deg, var(--gold-soft), var(--gold));
+    color:#3a1a12; font-size:1.1rem; display:flex; align-items:center; justify-content:center;
+  }
+  #musicVolumeSlider{
+    width:140px; accent-color: var(--gold-soft);
+  }
+
+  /* Floating Elements Arena */
+  #floatArena{ position:absolute; inset:0; width:100%; height:100%; overflow:hidden; z-index:1; }
+  .float-item{
+    position:absolute; top:0; left:0; will-change:transform; cursor:grab;
+    touch-action:none; display:flex; align-items:center; justify-content:center;
+    contain: layout style paint;
+    -webkit-user-drag:none; user-drag:none;
+  }
+  .float-item:active{ cursor:grabbing; }
+
+  /* Catchable Hearts */
+  .float-heart{
+    font-size: clamp(2rem, 2.8vw, 3.6rem);
+    color: var(--rose-bright);
+    text-shadow: 0 4px 10px rgba(231,154,168,0.45);
+    transition: text-shadow 0.2s ease, transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    cursor: pointer;
+  }
+  .float-heart:hover{
+    text-shadow: 0 0 16px var(--gold-soft);
+    transform: scale(1.25) !important;
+  }
+
+  .float-photo-card{
+    width: clamp(120px, 10vw, 160px);
+    height: clamp(120px, 10vw, 160px);
+    border-radius:16px; border:2px solid var(--gold-soft);
+    box-shadow:0 10px 24px rgba(0,0,0,0.5); object-fit:cover; background:#200a18;
+    pointer-events:auto;
+  }
+
+  .float-video-card{
+    width: clamp(160px, 14vw, 220px);
+    height: clamp(105px, 9.5vw, 145px);
+    border-radius:14px; border:2px solid var(--rose);
+    box-shadow:0 10px 24px rgba(0,0,0,0.6); background:#000; overflow:hidden;
+    position:relative; pointer-events:auto;
+  }
+  .float-video-card video, .float-video-card iframe{
+    width:100%; height:100%; object-fit:cover; pointer-events:none; border:none;
+  }
+
+  /* PHOTO LIGHTBOX */
+  #photoLightbox{
+    position:fixed; inset:0; background:rgba(10,3,8,0.94);
+    z-index:100; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    overflow:hidden; touch-action:none;
+  }
+  .lightbox-img-wrap{
+    width:100%; height:100%; display:flex; align-items:center; justify-content:center;
+    overflow:hidden; cursor:grab;
+  }
+  .lightbox-img-wrap:active{ cursor:grabbing; }
+  #lightboxImg{
+    max-width:90%; max-height:80vh; border-radius:12px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.8);
+    transition:transform 0.05s linear; transform-origin:center center;
+  }
+  .lightbox-controls{
+    position:absolute; bottom:30px; display:flex; gap:12px; z-index:110; background:rgba(0,0,0,0.65);
+    padding:8px 18px; border-radius:999px; border:1px solid var(--card-border);
+  }
+  .ctrl-btn{
+    background:var(--card); color:var(--ink); border:1px solid var(--card-border);
+    width:42px; height:42px; border-radius:50%; font-size:1.2rem;
+    display:flex; align-items:center; justify-content:center; transition:background 0.2s;
+  }
+  .ctrl-btn:hover{ background:rgba(255,255,255,0.25); }
+  .close-btn-top{
+    position:absolute; top:20px; right:20px; z-index:110;
+    background:rgba(0,0,0,0.65); color:var(--ink); border:1px solid var(--card-border);
+    width:44px; height:44px; border-radius:50%; font-size:1.5rem;
+  }
+
+  /* VIDEO LIGHTBOX */
+  #videoLightbox{
+    position:fixed; inset:0; background:rgba(10,3,8,0.94);
+    z-index:100; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px;
+  }
+  .video-container{
+    position:relative; width:100%; max-width:800px; max-height:75vh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  #lightboxVideo, #lightboxIframe{
+    width:100%; height:60vh; max-height:70vh; border-radius:14px; border:1px solid var(--card-border); background:#000;
+  }
+  .video-action-bar{ margin-top:18px; display:flex; gap:16px; align-items:center; justify-content:center; }
+  .video-skip-btn{
+    background:rgba(255,255,255,0.12); color:var(--gold-soft); border:1px solid var(--card-border);
+    padding:10px 22px; border-radius:999px; font-size:1rem; font-weight:600; display:flex; align-items:center; gap:6px;
+  }
+  .video-skip-btn:hover{ background:rgba(255,255,255,0.25); }
+
+  /* Admin Overlay */
+  #adminOverlay{
+    position:fixed;inset:0;background:rgba(10,3,8,0.95);
+    z-index:200;overflow-y:auto; display:flex;justify-content:center; padding:4vh 4vw;
+  }
+  .admin-panel{
+    background:#211018; border:1px solid var(--card-border); border-radius:18px;
+    max-width:640px; width:100%; padding:2rem 1.8rem 2.4rem; height:fit-content;
+  }
+  .admin-panel h2{ font-family:'Playfair Display', serif; font-style:italic; color:var(--gold-soft); margin-top:0; }
+  .admin-tabs{display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.4rem;}
+  .admin-tab{
+    background:transparent;border:1px solid var(--card-border);
+    color:var(--blush);padding:0.4em 1em;border-radius:999px;font-size:0.95rem;
+  }
+  .admin-tab.active{background:var(--gold-soft);color:#3a1a12;border-color:var(--gold-soft);}
+  .admin-section{display:none;text-align:left;}
+  .admin-section.active{display:block;}
+  .admin-panel label{display:block;font-size:0.95rem;color:var(--rose-bright);margin:0.9em 0 0.3em;}
+  .admin-panel input[type=text], .admin-panel input[type=url], .admin-panel textarea{
+    width:100%;background:rgba(255,255,255,0.05);border:1px solid var(--card-border);
+    color:var(--ink);border-radius:8px;padding:0.6em 0.7em;font-family:'Cormorant Garamond',serif;font-size:1.05rem;
+  }
+  .admin-panel textarea{ resize:vertical; min-height:80px; }
+  .url-row{display:flex;gap:0.5rem;margin-bottom:0.8rem;align-items:center;}
+  .url-row input{flex:1;}
+  .icon-btn{
+    background:rgba(255,255,255,0.06);color:var(--rose-bright);
+    border:1px solid var(--card-border);border-radius:8px; width:34px;height:34px;flex:none;font-size:1rem;
+  }
+  .admin-btn{
+    background:var(--gold-soft);color:#3a1a12;border-radius:999px;
+    padding:0.55em 1.6em;font-weight:600;font-size:1rem;margin-top:0.8em;
+  }
+  .admin-close{ position:sticky;top:0;float:right;background:none;color:var(--rose-bright);font-size:1.6rem; }
+  .status-msg{font-size:0.9rem;color:var(--gold-soft);min-height:1.2em;margin-top:0.6em;font-style:italic;}
+
+  #secretTap{
+    position:fixed;bottom:10px;right:14px;width:26px;height:26px; opacity:0.2;z-index:50;
+    display:flex;align-items:center;justify-content:center;color:var(--rose);cursor:pointer;
+  }
+</style>
+</head>
+<body>
+
+<div id="floaters"></div>
+
+<!-- LANDING SCREEN -->
+<div id="landing" class="screen">
+  <div class="inner">
+    <div id="questionText" class="question">will you be my <span class="accent">girlfriend</span>?</div>
+    <div class="sub">take your time... or don't</div>
+    <div class="btn-row">
+      <button id="yesBtn" class="choice-btn">yes</button>
+      <button id="noBtn" class="choice-btn">no</button>
+    </div>
+    <div id="noteCard" class="note-card"></div>
+  </div>
+</div>
+
+<!-- YES SCREEN (Interactive Floating Arena) -->
+<div id="yesScreen" class="screen hidden">
+  <div class="yes-header">
+    <div class="yes-hero">she said yes 🤍</div>
+    <div class="yes-sub">catch the floating hearts, photos &amp; clips</div>
+  </div>
+  <button id="fleeToggle" class="flee-toggle hidden">hearts flee: <span id="fleeState">on</span></button>
+  <div id="floatArena"></div>
+</div>
+
+<!-- PHOTO LIGHTBOX -->
+<div id="photoLightbox" class="hidden">
+  <button class="close-btn-top" id="closePhotoBtn">×</button>
+  <div class="lightbox-img-wrap" id="imgWrap">
+    <img id="lightboxImg" src="" alt="photo">
+  </div>
+  <div class="lightbox-controls">
+    <button class="ctrl-btn" id="zoomOutBtn">−</button>
+    <button class="ctrl-btn" id="resetZoomBtn">⟲</button>
+    <button class="ctrl-btn" id="zoomInBtn">+</button>
+  </div>
+</div>
+
+<!-- VIDEO LIGHTBOX -->
+<div id="videoLightbox" class="hidden">
+  <button class="close-btn-top" id="closeVideoBtn">×</button>
+  <div class="video-container">
+    <video id="lightboxVideo" controls="" playsinline=""></video>
+    <iframe id="lightboxIframe" class="hidden" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen=""></iframe>
+    <div class="video-action-bar" id="videoControls">
+      <button class="video-skip-btn" id="skipBackBtn">⏪ 10s</button>
+      <button class="video-skip-btn" id="skipFwdBtn">10s ⏩</button>
+    </div>
+  </div>
+</div>
+
+<!-- MUSIC (HOSTED AUDIO) WIDGET -->
+<button id="musicToggle" class="hidden" title="music">🎵</button>
+<div id="musicPanel" class="hidden">
+  <div class="music-panel-inner">
+    <div id="musicNoteVisual" class="music-note-visual">♪</div>
+    <div class="music-label" id="musicLabelText">a song for you</div>
+    <button id="musicPlayPauseBtn" class="music-play-btn">▶</button>
+    <input type="range" id="musicVolumeSlider" min="0" max="1" step="0.01" value="1">
+  </div>
+</div>
+<audio id="bgMusicAudio" preload="auto" loop=""></audio>
+
+<!-- SECRET TAP & ADMIN OVERLAY -->
+<div id="secretTap">♥</div>
+
+<div id="adminOverlay" class="hidden">
+  <div class="admin-panel">
+    <button class="admin-close" id="adminCloseBtn">×</button>
+    <h2>admin panel</h2>
+    <div class="admin-tabs">
+      <button class="admin-tab active" data-tab="question">question</button>
+      <button class="admin-tab" data-tab="notes">notes</button>
+      <button class="admin-tab" data-tab="photos">photo URLs</button>
+      <button class="admin-tab" data-tab="videos">video URLs</button>
+      <button class="admin-tab" data-tab="music">music</button>
+      <button class="admin-tab" data-tab="export">send it</button>
+    </div>
+
+    <!-- Question Section -->
+    <div class="admin-section active" data-section="question">
+      <label>the headline she sees</label>
+      <input type="text" id="questionInput" placeholder="will you be my girlfriend?">
+      <button class="admin-btn" id="saveQuestionBtn">save</button>
+      <div class="status-msg" id="questionStatus"></div>
+    </div>
+
+    <!-- Notes Section -->
+    <div class="admin-section" data-section="notes">
+      <label>notes shown each time she taps "no"</label>
+      <div id="notesList"></div>
+      <div class="url-row">
+        <input type="text" id="newNoteInput" placeholder="add a new note...">
+        <button class="icon-btn" id="addNoteBtn">+</button>
+      </div>
+      <button class="admin-btn" id="saveNotesBtn">save notes</button>
+      <div class="status-msg" id="notesStatus"></div>
+    </div>
+
+    <!-- Photos Section -->
+    <div class="admin-section" data-section="photos">
+      <label>photo URLs from hosters (imgur, postimg, etc.)</label>
+      <div id="photosList"></div>
+      <div class="url-row">
+        <input type="url" id="newPhotoUrlInput" placeholder="https://i.imgur.com/example.jpg">
+        <button class="icon-btn" id="addPhotoUrlBtn">+</button>
+      </div>
+      <button class="admin-btn" id="savePhotosBtn">save photos</button>
+      <div class="status-msg" id="photoStatus"></div>
+    </div>
+
+    <!-- Videos Section -->
+    <div class="admin-section" data-section="videos">
+      <label>paste multiple video links below (1 URL per line)</label>
+      <textarea id="batchVideoUrlsInput" placeholder="https://...mp4
+https://youtube.com/watch?v=..."></textarea>
+      <button class="admin-btn" id="batchAddVideosBtn" style="margin-bottom: 1.2rem;">+ add batch links</button>
+      
+      <label>current videos list (<span id="videoCount">0</span>)</label>
+      <div id="videosList"></div>
+      
+      <button class="admin-btn" id="saveVideosBtn">save videos</button>
+      <div class="status-msg" id="videoStatus"></div>
+    </div>
+
+    <!-- Music Section -->
+    <div class="admin-section" data-section="music">
+      <label>paste a direct audio file link (mp3 - e.g. from catbox.moe)</label>
+      <input type="url" id="musicUrlInput" placeholder="https://files.catbox.moe/xxxxx.mp3">
+      <button class="admin-btn" id="saveMusicBtn">save music</button>
+      <div class="status-msg" id="musicStatus"></div>
+      <label style="margin-top:1.2em;">it starts the moment she taps anywhere on the page - no separate "play" step needed. she can also pause/replay it anytime from the 🎵 button.</label>
+    </div>
+
+    <!-- Export Section -->
+    <div class="admin-section" data-section="export">
+      <label>everything you save above only lives in *this* browser - it won't show up for anyone else you send this file to.</label>
+      <label>tap below to download a ready-to-send copy with your question, notes, photos and videos baked right in. send THAT file instead of the original.</label>
+      <button class="admin-btn" id="exportBtn">download shareable copy</button>
+      <div class="status-msg" id="exportStatus"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // Snapshot the pristine page source before any script below touches the DOM.
+  // This is what "download shareable copy" bakes your saved data into.
+  const ORIGINAL_HTML_SNAPSHOT = document.documentElement.outerHTML;
+
+  const KEYS = {
+    question: 'gfpage_question',
+    notes: 'gfpage_notes',
+    photosUrls: 'gfpage_photos_urls',
+    videosUrls: 'gfpage_videos_urls',
+    musicUrl: 'gfpage_music_audio_url'
+  };
+  const DEFAULT_NOTES = ["wait, are you sure? 🥺","awwh 😔","b7ibk tb ❤️","I WILL GET ANGRY 😡","last chance to change your mind 😌"];
+  const DEFAULT_QUESTION = "wanna be my future wife?";
+  const DEFAULT_PHOTOS = ["https://i.postimg.cc/yx2R5v5V/Untitled10-20260818205823.png","https://i.postimg.cc/3wZgRjyZ/Untitled14-20260818235445.png","https://i.postimg.cc/pdBDTQ9F/Untitled17-20260819004751.png","https://i.postimg.cc/L4Wjn8sZ/Untitled18-20260819010521.png","https://i.postimg.cc/W14yv75k/(4)-Instagram.jpg","https://i.postimg.cc/HkLNgt6x/1477812375547384.jpg","https://i.postimg.cc/jSj1bhMt/1548181186892426.jpg","https://i.postimg.cc/T3Ps6ct1/314970567715257960.jpg","https://i.postimg.cc/wjBrpkwH/55661745391785264.jpg","https://i.postimg.cc/8zCYSbZP/93731235992584542.jpg","https://i.postimg.cc/FHK64xTr/birthday-cake-inspo.jpg","https://i.postimg.cc/W14yv75q/cat.jpg","https://i.postimg.cc/0yN4sCVr/blin-hocu-AKTIV.jpg","https://i.postimg.cc/0yN4sCVr/blin-hocu-AKTIV.jpg","https://i.postimg.cc/K8YW250Z/mini.jpg","https://i.postimg.cc/K8YW250b/Together-Forever-Magnet.jpg"];
+
+  const DEFAULT_VIDEOS = ["https://files.catbox.moe/n394d7.mp4","https://files.catbox.moe/997hlj.mp4","https://files.catbox.moe/xf41hx.mp4","https://files.catbox.moe/qcjidr.mp4","https://files.catbox.moe/b7ya5u.mp4","https://files.catbox.moe/ah0yd1.mp4","https://files.catbox.moe/hcdj61.mp4","https://files.catbox.moe/s9g28x.mp4","https://files.catbox.moe/9lyli9.mp4","https://files.catbox.moe/ugzpsm.mp4","https://files.catbox.moe/vdl8ju.mp4","https://files.catbox.moe/jo738r.mp4","https://files.catbox.moe/qcjidr.mp4","https://files.catbox.moe/qcjidr.mp4"];
+  const DEFAULT_MUSIC_URL = "https://files.catbox.moe/mg943b.mp3";
+
+  let noClicks = 0;
+  let notes = DEFAULT_NOTES.slice();
+  let questionText = DEFAULT_QUESTION;
+  let photos = DEFAULT_PHOTOS.slice();
+  let videos = DEFAULT_VIDEOS.slice();
+  let musicUrl = DEFAULT_MUSIC_URL;
+
+  const $ = (id) => document.getElementById(id);
+
+  // Coarse pointer (touch/phone) devices get a lighter effect load so things stay smooth.
+  const isCoarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+
+  // "Hearts flee from cursor" - desktop-only option (meaningless with a finger on glass).
+  let enableHeartFlee = !isCoarsePointer;
+  let mouseX = -9999, mouseY = -9999;
+  window.addEventListener('pointermove', (e) => {
+    if(e.pointerType === 'mouse'){ mouseX = e.clientX; mouseY = e.clientY; }
+  }, {passive:true});
+
+  const fleeToggleBtn = $('fleeToggle');
+  if(!isCoarsePointer){
+    fleeToggleBtn.classList.remove('hidden');
+    fleeToggleBtn.addEventListener('click', () => {
+      enableHeartFlee = !enableHeartFlee;
+      $('fleeState').textContent = enableHeartFlee ? 'on' : 'off';
+      fleeToggleBtn.classList.toggle('off', !enableHeartFlee);
+    });
+  }
+
+  function spawnFloaters(){
+    const wrap = $('floaters');
+    const glyphs = ['♥','❤','♡','💖','💕'];
+    // Background floater density - reduced on touch devices for performance
+    const count = isCoarsePointer
+      ? Math.min(18, Math.max(8, Math.floor(window.innerWidth / 55)))
+      : Math.min(45, Math.max(20, Math.floor(window.innerWidth / 40)));
+    wrap.innerHTML = '';
+    for(let i=0; i<count; i++){
+      const el = document.createElement('div');
+      el.className='floater';
+      el.textContent = glyphs[Math.floor(Math.random()*glyphs.length)];
+      el.style.left = (Math.random()*100)+'%';
+      el.style.setProperty('--drift', (Math.random()*120 - 60)+'px');
+      el.style.fontSize = (0.9 + Math.random()*1.6)+'rem';
+      el.style.animationDuration = (6 + Math.random()*10)+'s';
+      el.style.animationDelay = (Math.random()*8)+'s';
+      wrap.appendChild(el);
+    }
+  }
+  spawnFloaters();
+  window.addEventListener('resize', spawnFloaters);
+
+  async function safeGet(key){
+    try{ const r = await window.storage.get(key, true); return r ? r.value : null; }catch(e){ return localStorage.getItem(key); }
+  }
+  async function safeSet(key, value){
+    try{ const r = await window.storage.set(key, value, true); return !!r; }catch(e){ try{ localStorage.setItem(key, value); return true; }catch(err){ return false; } }
+  }
+
+  async function loadAll(){
+    const [q, n, pUrls, vUrls, mUrl] = await Promise.all([
+      safeGet(KEYS.question), safeGet(KEYS.notes),
+      safeGet(KEYS.photosUrls), safeGet(KEYS.videosUrls), safeGet(KEYS.musicUrl)
+    ]);
+    if(q) questionText = q;
+    if(n){ try{ const parsed = JSON.parse(n); if(Array.isArray(parsed) && parsed.length) notes = parsed; }catch(e){} }
+    if(pUrls){ try{ const parsed = JSON.parse(pUrls); if(Array.isArray(parsed)) photos = parsed; }catch(e){} }
+    if(vUrls){ try{ const parsed = JSON.parse(vUrls); if(Array.isArray(parsed) && parsed.length) videos = parsed; }catch(e){} }
+    if(mUrl) musicUrl = mUrl;
+
+    $('questionText').innerHTML = escapeHtml(questionText);
+    $('questionInput').value = questionText;
+    $('musicUrlInput').value = musicUrl;
+    renderNotesAdmin();
+    renderPhotosAdmin();
+    renderVideosAdmin();
+    renderMusicWidget();
+  }
+
+  function escapeHtml(str){
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  function toEmbeddable(url, autoplayMuted = false){
+    const yt = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([\w-]+)/);
+    if(yt) {
+      let src = 'https://www.youtube.com/embed/' + yt[1];
+      if(autoplayMuted) src += '?autoplay=1&mute=1&loop=1&playlist=' + yt[1] + '&controls=0';
+      return {embed: true, src: src};
+    }
+    return {embed: false, src: url};
+  }
+
+  // ---------- MUSIC (HOSTED AUDIO) WIDGET ----------
+  let musicStarted = false;
+
+  function renderMusicWidget(){
+    const audio = $('bgMusicAudio');
+    const toggle = $('musicToggle');
+    if(!musicUrl){
+      toggle.classList.add('hidden');
+      $('musicPanel').classList.add('hidden');
+      audio.removeAttribute('src');
+      return;
+    }
+    audio.src = musicUrl;
+    toggle.classList.remove('hidden');
+  }
+
+  function tryStartMusic(){
+    const audio = $('bgMusicAudio');
+    if(!musicUrl || musicStarted) return;
+    const p = audio.play();
+    if(p && p.catch){
+      p.then(() => { musicStarted = true; updateMusicUI(); })
+       .catch(() => { /* blocked - will retry on the next tap anywhere */ });
+    } else {
+      musicStarted = true; updateMusicUI();
+    }
+  }
+
+  function updateMusicUI(){
+    const audio = $('bgMusicAudio');
+    const playing = musicStarted && !audio.paused;
+    $('musicToggle').classList.toggle('playing', playing);
+    $('musicNoteVisual').classList.toggle('spin', playing);
+    $('musicPlayPauseBtn').textContent = playing ? '⏸' : '▶';
+  }
+
+  // retry starting the music on literally any tap on the page until it
+  // actually succeeds - this is what makes it feel fully automatic to her
+  document.addEventListener('click', function anyTapStartsMusic(){
+    if(musicStarted){
+      document.removeEventListener('click', anyTapStartsMusic, true);
+      return;
+    }
+    tryStartMusic();
+  }, true);
+
+  $('musicToggle').addEventListener('click', (e) => {
+    e.stopPropagation();
+    $('musicPanel').classList.toggle('hidden');
+  });
+
+  $('musicPlayPauseBtn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    const audio = $('bgMusicAudio');
+    if(musicStarted && !audio.paused){ audio.pause(); }
+    else { tryStartMusic(); audio.play(); }
+    updateMusicUI();
+  });
+
+  $('bgMusicAudio').addEventListener('play', updateMusicUI);
+  $('bgMusicAudio').addEventListener('pause', updateMusicUI);
+
+  $('musicVolumeSlider').addEventListener('input', (e) => {
+    $('bgMusicAudio').volume = parseFloat(e.target.value);
+  });
+  $('musicVolumeSlider').addEventListener('click', (e) => e.stopPropagation());
+
+  // Landing Interactions
+  const yesBtn = $('yesBtn'), noBtn = $('noBtn'), noteCard = $('noteCard');
+
+  yesBtn.addEventListener('click', ()=>{
+    $('landing').classList.add('hidden');
+    $('yesScreen').classList.remove('hidden');
+    initFloatingArena();
+    tryStartMusic();
+  });
+
+  noBtn.addEventListener('click', ()=>{
+    noClicks++;
+    const growth = Math.min(noClicks, 8);
+    yesBtn.style.fontSize = (1.25 + growth*0.22) + 'rem';
+    yesBtn.style.padding = (0.85 + growth*0.12) + 'em ' + (2 + growth*0.35) + 'em';
+    const shrink = Math.max(1.25 - noClicks*0.13, 0.55);
+    noBtn.style.fontSize = shrink + 'rem';
+    noBtn.style.padding = Math.max(0.85 - noClicks*0.08, 0.3) + 'em ' + Math.max(2 - noClicks*0.18, 0.9) + 'em';
+    noBtn.style.opacity = Math.max(1 - noClicks*0.09, 0.35);
+
+    if(notes.length){
+      const msg = notes[(noClicks-1) % notes.length];
+      noteCard.textContent = msg;
+      noteCard.classList.remove('show');
+      void noteCard.offsetWidth;
+      noteCard.classList.add('show');
+    }
+  });
+
+  // ---------- UPWARD LOOP FLOATING SYSTEM (EASY CATCH - NO REPULSION) ----------
+  let floatItems = [];
+  let animFrameId = null;
+
+  class FloatItem {
+    constructor(element, type, url) {
+      this.el = element;
+      this.type = type;
+      this.url = url;
+
+      this.isDragging = false;
+      this.dragStartX = 0;
+      this.dragStartY = 0;
+      this.hasDragged = false;
+      this.isCaught = false;
+      this.pointerId = null;
+      this.videoEl = null;
+      this.fleeBias = Math.random() < 0.5 ? -1 : 1;
+
+      this.resetPosition(true);
+      this.initEvents();
+    }
+
+    resetPosition(initial = false) {
+      const w = this.el.clientWidth || 100;
+
+      this.x = Math.random() * (window.innerWidth - w - 40) + 20;
+      if (initial) {
+        this.y = Math.random() * (window.innerHeight + 300);
+      } else {
+        this.y = window.innerHeight + 50 + Math.random() * 250;
+      }
+
+      // Photos & videos move noticeably faster than hearts
+      const speedMultiplier = (this.type === 'photo' || this.type === 'video') ? 2.4 : 1;
+      this.speedY = (0.8 + Math.random() * 1.6) * speedMultiplier;
+      this.wobblePhase = Math.random() * Math.PI * 2;
+      this.wobbleSpeed = 0.012 + Math.random() * 0.02;
+      this.wobbleAmp = 0.5 + Math.random() * 1.2;
+      this.isCaught = false;
+    }
+
+    initEvents() {
+      // Pointer Events + pointer capture: one element grabs the pointer directly,
+      // so we don't need any window-level listeners at all (huge perf win when
+      // there are dozens of floating items - the old version added 4 window
+      // listeners PER item, which is what was causing the phone lag and the
+      // unreliable "holding" on desktop).
+      const el = this.el;
+
+      const onStart = (e) => {
+        this.isDragging = true;
+        this.hasDragged = false;
+        this.pointerId = e.pointerId;
+        try { el.setPointerCapture(e.pointerId); } catch(err){}
+        this.dragStartX = e.clientX - this.x;
+        this.dragStartY = e.clientY - this.y;
+      };
+
+      const onMove = (e) => {
+        if(!this.isDragging) return;
+        const newX = e.clientX - this.dragStartX;
+        const newY = e.clientY - this.dragStartY;
+
+        if(!this.hasDragged && Math.hypot(newX - this.x, newY - this.y) > 4) {
+          this.hasDragged = true;
+        }
+        this.x = newX;
+        this.y = newY;
+      };
+
+      const onEnd = (e) => {
+        if(!this.isDragging) return;
+        this.isDragging = false;
+        if(this.pointerId != null){
+          try { el.releasePointerCapture(this.pointerId); } catch(err){}
+          this.pointerId = null;
+        }
+        if(!this.hasDragged) {
+          this.onClick();
+        }
+      };
+
+      el.addEventListener('pointerdown', onStart);
+      el.addEventListener('pointermove', onMove);
+      el.addEventListener('pointerup', onEnd);
+      el.addEventListener('pointercancel', onEnd);
+    }
+
+    update(frame) {
+      if (!this.isDragging && !this.isCaught) {
+        this.y -= this.speedY;
+        this.wobblePhase += this.wobbleSpeed;
+        this.x += Math.sin(this.wobblePhase) * this.wobbleAmp;
+
+        const h = this.el.clientHeight || 100;
+        if (this.y < -h - 50) {
+          this.resetPosition(false);
+        }
+
+        // Flee from the mouse cursor (hearts only, desktop only). Only push
+        // sideways - never vertically. A vertical push could shove a heart
+        // across the "reached the top, wrap to bottom" line early, which is
+        // what made a heart look like it was glitching/teleporting rapidly.
+        if (this.type === 'heart' && enableHeartFlee) {
+          const w = this.el.clientWidth || 60;
+          const cx = this.x + w / 2, cy = this.y + h / 2;
+          const dx = cx - mouseX, dy = cy - mouseY;
+          const dist = Math.hypot(dx, dy);
+          const REPEL_RADIUS = 120;
+          if (dist < REPEL_RADIUS && dist > 0.001) {
+            const force = (REPEL_RADIUS - dist) / REPEL_RADIUS;
+            const push = Math.min(force * 9, 9);
+            let dirX = dx / (Math.abs(dx) + Math.abs(dy) || 1);
+            if (Math.abs(dx) < 6) dirX = this.fleeBias; // cursor almost directly above/below - nudge a consistent way instead of jittering
+            this.x += dirX * push;
+            this.x = Math.min(Math.max(this.x, -w * 0.2), window.innerWidth - w * 0.8);
+          }
+        }
+      }
+
+      if(!this.isCaught) {
+        this.el.style.transform = `translate3d(${this.x}px, ${this.y}px, 0)`;
+      }
+
+      // Pause/resume native <video> playback based on rough visibility -
+      // phone-only. On PC this was pausing videos near the float boundary
+      // mid-decode, which showed up as a video randomly going blank/frozen.
+      if (this.videoEl && isCoarsePointer && frame % 20 === 0) {
+        const visible = this.y > -400 && this.y < window.innerHeight + 400;
+        if (visible && this.videoEl.paused) this.videoEl.play().catch(()=>{});
+        if (!visible && !this.videoEl.paused) this.videoEl.pause();
+      }
+    }
+
+    onClick() {
+      if(this.type === 'heart') {
+        this.isCaught = true;
+        // Fast pop burst animation on catch
+        this.el.style.transform = `translate3d(${this.x}px, ${this.y}px, 0) scale(2.2)`;
+        this.el.style.opacity = '0';
+        setTimeout(() => {
+          this.resetPosition(false);
+          this.el.style.transform = `translate3d(${this.x}px, ${this.y}px, 0) scale(1)`;
+          this.el.style.opacity = '1';
+        }, 180);
+      } else if(this.type === 'photo') {
+        openPhotoViewer(this.url);
+      } else if(this.type === 'video') {
+        openVideoViewer(this.url);
+      }
+    }
+  }
+
+  function initFloatingArena() {
+    const arena = $('floatArena');
+    arena.innerHTML = '';
+    floatItems = [];
+
+    // Heart count - much lighter on touch/phone devices so it stays smooth
+    const heartCount = isCoarsePointer
+      ? Math.floor(Math.min(20, Math.max(10, window.innerWidth / 45)))
+      : Math.floor(Math.min(65, Math.max(30, window.innerWidth / 30)));
+    const heartSymbols = ['♥', '💖', '💕', '💗', '❤', '💘', '💓'];
+    
+    for(let i = 0; i < heartCount; i++) {
+      const el = document.createElement('div');
+      el.className = 'float-item float-heart';
+      el.textContent = heartSymbols[i % heartSymbols.length];
+      arena.appendChild(el);
+      floatItems.push(new FloatItem(el, 'heart'));
+    }
+
+    // More copies of each photo/video floating at once = they show up more
+    // often (fewer copies on touch devices, since video is the heaviest thing
+    // on screen and phones have less headroom).
+    const PHOTO_COPIES = isCoarsePointer ? 2 : 3;
+    const VIDEO_COPIES = isCoarsePointer ? 1 : 2;
+
+    photos.forEach(url => {
+      for (let c = 0; c < PHOTO_COPIES; c++) {
+        const img = document.createElement('img');
+        img.className = 'float-item float-photo-card';
+        img.loading = 'lazy';
+        img.draggable = false;
+        img.src = url;
+        arena.appendChild(img);
+        floatItems.push(new FloatItem(img, 'photo', url));
+      }
+    });
+
+    // Videos/embeds are the heaviest thing on screen (decoding + compositing).
+    // Native <video> cards get paused automatically while off-screen (see
+    // update()) to cut down decode work - this is where phone lag mostly came from.
+    videos.forEach(url => {
+      for (let c = 0; c < VIDEO_COPIES; c++) {
+        const card = document.createElement('div');
+        card.className = 'float-item float-video-card';
+
+        const info = toEmbeddable(url, true);
+        if(info.embed) {
+          card.innerHTML = `<iframe src="${info.src}" loading="lazy"></iframe>`;
+        } else {
+          card.innerHTML = `<video src="${info.src}" autoplay loop muted playsinline preload="metadata"></video>`;
+        }
+
+        arena.appendChild(card);
+        const item = new FloatItem(card, 'video', url);
+        item.videoEl = card.querySelector('video');
+        floatItems.push(item);
+      }
+    });
+
+    if(animFrameId) cancelAnimationFrame(animFrameId);
+    let frame = 0;
+    function loop() {
+      frame++;
+      const n = floatItems.length;
+      for(let i = 0; i < n; i++) floatItems[i].update(frame);
+      animFrameId = requestAnimationFrame(loop);
+    }
+    loop();
+  }
+
+  // ---------- PHOTO VIEWER (ZOOM & PAN) ----------
+  let zoomLevel = 1;
+  let panX = 0, panY = 0;
+  let isPanning = false, panStartX = 0, panStartY = 0;
+
+  function updatePhotoTransform() {
+    $('lightboxImg').style.transform = `translate(${panX}px, ${panY}px) scale(${zoomLevel})`;
+  }
+
+  function openPhotoViewer(src) {
+    $('lightboxImg').src = src;
+    zoomLevel = 1; panX = 0; panY = 0;
+    updatePhotoTransform();
+    $('photoLightbox').classList.remove('hidden');
+  }
+
+  $('closePhotoBtn').addEventListener('click', () => $('photoLightbox').classList.add('hidden'));
+  $('zoomInBtn').addEventListener('click', () => { zoomLevel = Math.min(zoomLevel + 0.4, 4); updatePhotoTransform(); });
+  $('zoomOutBtn').addEventListener('click', () => { zoomLevel = Math.max(zoomLevel - 0.4, 0.6); updatePhotoTransform(); });
+  $('resetZoomBtn').addEventListener('click', () => { zoomLevel = 1; panX = 0; panY = 0; updatePhotoTransform(); });
+
+  const imgWrap = $('imgWrap');
+  const startPan = (e) => {
+    if(zoomLevel <= 1) return;
+    isPanning = true;
+    const pageX = e.touches ? e.touches[0].pageX : e.pageX;
+    const pageY = e.touches ? e.touches[0].pageY : e.pageY;
+    panStartX = pageX - panX;
+    panStartY = pageY - panY;
+  };
+  const movePan = (e) => {
+    if(!isPanning) return;
+    const pageX = e.touches ? e.touches[0].pageX : e.pageX;
+    const pageY = e.touches ? e.touches[0].pageY : e.pageY;
+    panX = pageX - panStartX;
+    panY = pageY - panStartY;
+    updatePhotoTransform();
+  };
+  const endPan = () => { isPanning = false; };
+
+  imgWrap.addEventListener('mousedown', startPan);
+  window.addEventListener('mousemove', movePan);
+  window.addEventListener('mouseup', endPan);
+  imgWrap.addEventListener('touchstart', startPan, {passive:true});
+  window.addEventListener('touchmove', movePan, {passive:true});
+  window.addEventListener('touchend', endPan);
+
+  imgWrap.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    if (e.deltaY < 0) zoomLevel = Math.min(zoomLevel + 0.2, 4);
+    else zoomLevel = Math.max(zoomLevel - 0.2, 0.6);
+    updatePhotoTransform();
+  }, {passive:false});
+
+  // ---------- VIDEO VIEWER (SKIP +10s / -10s) ----------
+  const videoEl = $('lightboxVideo');
+  const iframeEl = $('lightboxIframe');
+
+  function openVideoViewer(url) {
+    const info = toEmbeddable(url, false);
+    if(info.embed) {
+      videoEl.classList.add('hidden');
+      iframeEl.classList.remove('hidden');
+      iframeEl.src = info.src + '?autoplay=1';
+      $('videoControls').classList.add('hidden');
+    } else {
+      iframeEl.classList.add('hidden');
+      videoEl.classList.remove('hidden');
+      videoEl.src = info.src;
+      $('videoControls').classList.remove('hidden');
+      videoEl.play();
+    }
+    $('videoLightbox').classList.remove('hidden');
+  }
+
+  $('closeVideoBtn').addEventListener('click', () => {
+    videoEl.pause();
+    videoEl.src = '';
+    iframeEl.src = '';
+    $('videoLightbox').classList.add('hidden');
+  });
+
+  $('skipBackBtn').addEventListener('click', () => {
+    if(videoEl && !isNaN(videoEl.duration)) {
+      videoEl.currentTime = Math.max(0, videoEl.currentTime - 10);
+    }
+  });
+
+  $('skipFwdBtn').addEventListener('click', () => {
+    if(videoEl && !isNaN(videoEl.duration)) {
+      videoEl.currentTime = Math.min(videoEl.duration, videoEl.currentTime + 10);
+    }
+  });
+
+  // ---------- ADMIN PANEL MANAGEMENT ----------
+  let tapCount = 0, tapTimer = null;
+  $('secretTap').addEventListener('click', ()=>{
+    tapCount++;
+    clearTimeout(tapTimer);
+    tapTimer = setTimeout(()=> tapCount=0, 1400);
+    if(tapCount>=5){ tapCount=0; openAdmin(); }
+  });
+
+  function openAdmin(){ $('adminOverlay').classList.remove('hidden'); }
+  function closeAdmin(){ $('adminOverlay').classList.add('hidden'); }
+  $('adminCloseBtn').addEventListener('click', closeAdmin);
+
+  document.querySelectorAll('.admin-tab').forEach(tab=>{
+    tab.addEventListener('click', ()=>{
+      document.querySelectorAll('.admin-tab').forEach(t=>t.classList.remove('active'));
+      document.querySelectorAll('.admin-section').forEach(s=>s.classList.remove('active'));
+      tab.classList.add('active');
+      document.querySelector('.admin-section[data-section="'+tab.dataset.tab+'"]').classList.add('active');
+    });
+  });
+
+  // Question Tab
+  $('saveQuestionBtn').addEventListener('click', async ()=>{
+    const val = $('questionInput').value.trim() || DEFAULT_QUESTION;
+    const ok = await safeSet(KEYS.question, val);
+    questionText = val;
+    $('questionText').innerHTML = escapeHtml(val);
+    $('questionStatus').textContent = ok ? 'saved ✓' : 'failed';
+  });
+
+  // Notes Tab
+  function renderNotesAdmin(){
+    const list = $('notesList');
+    list.innerHTML='';
+    notes.forEach((n, idx)=>{
+      const row = document.createElement('div');
+      row.className='url-row';
+      const input = document.createElement('input');
+      input.type='text'; input.value = n;
+      input.addEventListener('input', ()=> notes[idx]=input.value);
+      const del = document.createElement('button');
+      del.className='icon-btn'; del.textContent='−';
+      del.addEventListener('click', ()=>{ notes.splice(idx,1); renderNotesAdmin(); });
+      row.appendChild(input); row.appendChild(del);
+      list.appendChild(row);
+    });
+  }
+  $('addNoteBtn').addEventListener('click', ()=>{
+    const val = $('newNoteInput').value.trim();
+    if(!val) return;
+    notes.push(val);
+    $('newNoteInput').value='';
+    renderNotesAdmin();
+  });
+  $('saveNotesBtn').addEventListener('click', async ()=>{
+    const cleaned = notes.map(n=>n.trim()).filter(Boolean);
+    notes = cleaned.length ? cleaned : DEFAULT_NOTES.slice();
+    const ok = await safeSet(KEYS.notes, JSON.stringify(notes));
+    renderNotesAdmin();
+    $('notesStatus').textContent = ok ? 'saved ✓' : 'failed';
+  });
+
+  // Photos Tab (URL Hosters)
+  function renderPhotosAdmin(){
+    const list = $('photosList');
+    list.innerHTML='';
+    photos.forEach((url, idx)=>{
+      const row = document.createElement('div');
+      row.className='url-row';
+      const input = document.createElement('input');
+      input.type='url'; input.value = url;
+      input.addEventListener('input', ()=> photos[idx]=input.value);
+      const del = document.createElement('button');
+      del.className='icon-btn'; del.textContent='−';
+      del.addEventListener('click', ()=>{ photos.splice(idx,1); renderPhotosAdmin(); });
+      row.appendChild(input); row.appendChild(del);
+      list.appendChild(row);
+    });
+  }
+  $('addPhotoUrlBtn').addEventListener('click', ()=>{
+    const val = $('newPhotoUrlInput').value.trim();
+    if(!val) return;
+    photos.push(val);
+    $('newPhotoUrlInput').value='';
+    renderPhotosAdmin();
+  });
+  $('savePhotosBtn').addEventListener('click', async ()=>{
+    const cleaned = photos.map(p=>p.trim()).filter(Boolean);
+    photos = cleaned;
+    const ok = await safeSet(KEYS.photosUrls, JSON.stringify(photos));
+    renderPhotosAdmin();
+    if(!$('yesScreen').classList.contains('hidden')) initFloatingArena();
+    $('photoStatus').textContent = ok ? 'saved ✓' : 'failed';
+  });
+
+  // Videos Tab
+  function renderVideosAdmin(){
+    const list = $('videosList');
+    list.innerHTML='';
+    $('videoCount').textContent = videos.length;
+    videos.forEach((url, idx)=>{
+      const row = document.createElement('div');
+      row.className='url-row';
+      const input = document.createElement('input');
+      input.type='url'; input.value = url;
+      input.addEventListener('input', ()=> videos[idx]=input.value);
+      const del = document.createElement('button');
+      del.className='icon-btn'; del.textContent='−';
+      del.addEventListener('click', ()=>{ videos.splice(idx,1); renderVideosAdmin(); });
+      row.appendChild(input); row.appendChild(del);
+      list.appendChild(row);
+    });
+  }
+
+  $('batchAddVideosBtn').addEventListener('click', ()=>{
+    const text = $('batchVideoUrlsInput').value;
+    const lines = text.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    if(lines.length) {
+      videos.push(...lines);
+      $('batchVideoUrlsInput').value = '';
+      renderVideosAdmin();
+    }
+  });
+
+  $('saveVideosBtn').addEventListener('click', async ()=>{
+    const cleaned = videos.map(v=>v.trim()).filter(Boolean);
+    videos = cleaned;
+    const ok = await safeSet(KEYS.videosUrls, JSON.stringify(videos));
+    renderVideosAdmin();
+    if(!$('yesScreen').classList.contains('hidden')) initFloatingArena();
+    $('videoStatus').textContent = ok ? 'saved ✓' : 'failed';
+  });
+
+  // Music Tab
+  $('saveMusicBtn').addEventListener('click', async ()=>{
+    const val = $('musicUrlInput').value.trim();
+    const ok = await safeSet(KEYS.musicUrl, val);
+    musicUrl = val;
+    renderMusicWidget();
+    $('musicStatus').textContent = ok ? 'saved ✓' : 'failed';
+  });
+
+  // Export Tab - bakes whatever you've saved above directly into a fresh copy
+  // of this file, so it works for anyone who opens it (no storage needed).
+  $('exportBtn').addEventListener('click', ()=>{
+    try{
+      let html = ORIGINAL_HTML_SNAPSHOT;
+      html = html.replace(
+        /const DEFAULT_QUESTION\s*=\s*"(?:[^"\\]|\\.)*";/,
+        'const DEFAULT_QUESTION = ' + JSON.stringify(questionText) + ';'
+      );
+      html = html.replace(
+        /const DEFAULT_NOTES\s*=\s*\[[\s\S]*?\];/,
+        'const DEFAULT_NOTES = ' + JSON.stringify(notes) + ';'
+      );
+      html = html.replace(
+        /const DEFAULT_PHOTOS\s*=\s*\[[\s\S]*?\];/,
+        'const DEFAULT_PHOTOS = ' + JSON.stringify(photos) + ';'
+      );
+      html = html.replace(
+        /const DEFAULT_VIDEOS\s*=\s*\[[\s\S]*?\];/,
+        'const DEFAULT_VIDEOS = ' + JSON.stringify(videos) + ';'
+      );
+      html = html.replace(
+        /const DEFAULT_MUSIC_URL\s*=\s*"(?:[^"\\]|\\.)*";/,
+        'const DEFAULT_MUSIC_URL = ' + JSON.stringify(musicUrl) + ';'
+      );
+
+      const blob = new Blob(['<!DOCTYPE html>\n' + html], {type:'text/html'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'for-her.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(()=> URL.revokeObjectURL(url), 3000);
+      $('exportStatus').textContent = 'downloaded ✓ - send that file';
+    }catch(e){
+      $('exportStatus').textContent = 'export failed';
+    }
+  });
+
+  loadAll();
+})();
+</script></body></html>
